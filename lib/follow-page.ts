@@ -18,7 +18,7 @@ export function followPage(creator: string, _next: string) {
 function startFollow(event, link) {
   event.preventDefault();
   const note = document.getElementById('follow-note');
-  let hasLeftPage = true;
+  let hasLeftPage = false;
   let finished = false;
   let timer;
   function finish() {
