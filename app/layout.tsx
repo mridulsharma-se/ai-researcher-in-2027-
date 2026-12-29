@@ -1,0 +1,35 @@
+import type { Metadata } from 'next'
+import { Header, Footer } from '@/components/shell'
+import { site } from '@/data/site'
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/newsreader'
+import '@fontsource-variable/newsreader/wght-italic.css'
+import '@fontsource/ibm-plex-mono/latin-500.css'
+import '@fontsource/caveat/latin-500.css'
+import './globals.css'
+export const metadata: Metadata = {
+  metadataBase: new URL(site.origin),
+  title: { default: site.title + ' | ' + site.name, template: '%s | ' + site.name },
+  description: site.description,
+}
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(JSON.parse(localStorage.getItem("' +
+              site.id +
+              ':v1")||"{}").dark)document.documentElement.dataset.theme="dark"}catch{}',
+          }}
+        />
+      </head>
+      <body>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
+      </body>
+    </html>
+  )
+}
