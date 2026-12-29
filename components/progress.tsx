@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useSyncExternalStore, useState, useRef } from 'react'
 import { core, progress, stageList, taskMap, sources, stagePath, chapters } from '@/data'
-import { site, validPost } from '@/data/site'
+import { site } from '@/data/site'
 import { Check, Bookmark, Download, Upload, RotateCcw } from 'lucide-react'
 
 const key = site.id + ':v1'
@@ -12,8 +12,6 @@ const empty = {
   saved: [] as string[],
   recent: [] as string[],
   viewed: [] as string[],
-  onboarded: false,
-  post: '',
   dark: false,
 }
 type Profile = typeof empty
@@ -22,16 +20,7 @@ const resourceIds = sources.map((s) => s.id)
 const allKeys = Array.from(new Set([...resourceIds, ...Object.values(taskMap).flat()]))
 function decode(text: string): Profile {
   const v = JSON.parse(text)
-  if (
-    !v ||
-    v.version !== 1 ||
-    v.roadmap !== site.id ||
-    typeof v.dark !== 'boolean' ||
-    typeof v.onboarded !== 'boolean' ||
-    typeof v.post !== 'string' ||
-    (v.post && !validPost(v.post))
-  )
-    throw Error()
+  if (!v || v.version !== 1 || v.roadmap !== site.id || typeof v.dark !== 'boolean') throw Error()
   function list(values: unknown, ids: string[]) {
     if (!Array.isArray(values) || values.length > ids.length || values.some((id) => !ids.includes(id)))
       throw Error()
@@ -40,8 +29,6 @@ function decode(text: string): Profile {
   return {
     ...empty,
     dark: v.dark,
-    onboarded: v.onboarded,
-    post: v.post,
     done: list(v.done, allKeys),
     saved: list(v.saved, resourceIds),
     recent: list(v.recent, stages),
@@ -178,8 +165,7 @@ export function Manage() {
     <section className="manage">
       <h3>Your study data</h3>
       <p>
-        Stored in this browser. Export a backup to take your progress, bookmarks and saved post to
-        another device.
+        Stored in this browser. Export a backup to take your progress and bookmarks to another device.
       </p>
       <div className="actions">
         <button
@@ -221,7 +207,7 @@ export function Manage() {
           className="plain"
           onClick={() => {
             if (confirm('Clear all progress, saved items and history for this roadmap?')) {
-              update({ ...empty, dark: profile.dark, onboarded: profile.onboarded })
+              update({ ...empty, dark: profile.dark })
               msg('Progress reset.')
             }
           }}

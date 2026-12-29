@@ -144,11 +144,6 @@ export function Dashboard() {
               Bookmark items in the <Link href="/resources">resource library</Link> to keep them here.
             </p>
           )}
-          {p.post && (
-            <a href={p.post} target="_blank" rel="noreferrer" className="hit">
-              Your saved X post <ArrowUpRight />
-            </a>
-          )}
         </div>
       </section>
       <Manage />

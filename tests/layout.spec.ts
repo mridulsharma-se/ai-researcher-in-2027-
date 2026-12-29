@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './verified'
 for (const width of [1440, 1024, 768, 390, 320]) {
   test('Layout at ' + width, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 950 })

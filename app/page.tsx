@@ -38,7 +38,7 @@ export default function Home() {
           <div className="intro">
             <div className="eyebrow">
               <i className="dot" />
-              Free to access &nbsp; / &nbsp; No sign-up
+              Free &nbsp; / &nbsp; Self-paced
             </div>
             <h1>
               Learn AI

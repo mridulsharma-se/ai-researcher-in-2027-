@@ -1,7 +1,6 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './verified'
 import { readFileSync } from 'node:fs'
 import { chapters, core, forStage, sources, taskMap } from '../data'
-import { validPost } from '../data/site'
 test('the curriculum is connected and has unique resource and task IDs', () => {
   expect(chapters).toHaveLength(12)
   expect(new Set(core).size).toEqual(48)
@@ -11,28 +10,11 @@ test('the curriculum is connected and has unique resource and task IDs', () => {
     expect(taskMap[c.id].length).toEqual(4)
     expect(c.steps).toHaveLength(4)
   }
-  expect(validPost('https://twitter.com/name/status/123?s=1')).toBe(true)
-  expect(validPost('https://x.com/name/status/123')).toBe(true)
-  expect(validPost('https://x.com.example.org/name/status/123')).toBe(false)
 })
-test('start, validate, go back, save and resume', async ({ page }) => {
+test('start learning directly, save progress and resume', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Start Learning' }).click()
-  const post = page.getByLabel('X post URL (optional)')
-  await post.fill('https://x.com/name')
-  await page.getByRole('button', { name: 'Continue', exact: true }).click()
-  await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible()
-  await post.fill('https://twitter.com/name/status/123')
-  await page.getByRole('button', { name: 'Continue', exact: true }).click()
-  await expect(page.getByRole('link', { name: 'Follow on X' })).toHaveAttribute(
-    'href',
-    /^https:\/\/x.com\//,
-  )
-  await page.getByRole('button', { name: 'Back' }).click()
-  await expect(post).toHaveValue('https://twitter.com/name/status/123')
-  await page.getByRole('button', { name: 'Continue', exact: true }).click()
-  await page.getByRole('button', { name: 'Continue to Roadmap' }).click()
-  await expect(page.getByText('Your saved X post')).toBeVisible()
+  await page.getByRole('link', { name: 'Start Learning' }).click()
+  await expect(page).toHaveURL(/roadmap$/)
   await page.getByText('Start January').click()
   const check = page.getByRole('checkbox')
   await check.first().check()
@@ -103,13 +85,9 @@ test('interactive experiments and keyboard search', async ({ page }) => {
 })
 test.describe('Touch navigation', () => {
   test.use({ viewport: { width: 320, height: 680 }, hasTouch: true, isMobile: true })
-  test('skip onboarding, switch chapters, complete an optional lesson, toggle theme', async ({
-    page,
-  }, testInfo) => {
+  test('switch chapters, complete an optional lesson, toggle theme', async ({ page }, testInfo) => {
     await page.goto('/')
     await page.getByText('Start Learning').tap()
-    await page.getByText('Skip this step').tap()
-    await page.getByRole('button', { name: 'Skip', exact: true }).tap()
     await expect(page).toHaveURL(/roadmap$/)
     await page.getByRole('button', { name: /Chapters/ }).tap()
     await page.locator('dialog').getByText('Foundations').tap()

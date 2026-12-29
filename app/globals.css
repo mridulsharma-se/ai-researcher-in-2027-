@@ -172,7 +172,6 @@ nav a,
 .inline-link,
 .section-head,
 footer .wrap,
-.byline,
 .hit,
 .feature li {
   display: flex;
@@ -836,29 +835,6 @@ select {
   display: block;
   color: var(--muted);
   margin-bottom: 3px;
-}
-.steps {
-  display: flex;
-  gap: 8px;
-  margin: 22px 0 32px;
-}
-.steps i {
-  height: 6px;
-  background: var(--soft);
-  border-radius: 5px;
-  width: 50%;
-}
-.steps i:first-child,
-.steps .active {
-  background: var(--mark);
-}
-.byline {
-  gap: 14px;
-  margin: 17px 0;
-}
-.byline img {
-  border-radius: 50%;
-  border: 1.5px solid var(--ink);
 }
 .notice {
   background: var(--yellow);

@@ -37,14 +37,15 @@ export default function About() {
       </p>
       <h2>Access and privacy</h2>
       <p>
-        Reading is free and requires no account. The <Link href="/resources">library</Link> points to
-        public materials. A provider may charge for certificates, hosting or compute. Review dataset
-        licenses before distributing data.
+        Reading is free for followers of @{site.creator}. PaperLab checks your follow status through X
+        and keeps a signed access cookie for 12 hours. It discards your X token after the check. The{' '}
+        <Link href="/resources">library</Link> points to public materials. A provider may charge for
+        certificates, hosting or compute. Review dataset licenses before distributing data.
       </p>
       <p>
-        Progress, bookmarks, the optional X post and your theme stay in your browser. You can export or
-        reset study data on the <Link href="/roadmap">roadmap</Link>. Clearing site storage removes your
-        local copy. Opening external links takes you to other sites with their own policies.
+        Progress, bookmarks and your theme stay in your browser. You can export or reset study data on
+        the <Link href="/roadmap">roadmap</Link>. Clearing site storage removes your local copy. Opening
+        external links takes you to other sites with their own policies.
       </p>
       <h2>Corrections</h2>
       <p>

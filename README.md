@@ -1,6 +1,6 @@
 # PaperLab · AI Research From Zero
 
-[Read the 2027 guidebook](public/paperlab-2027.pdf) · [Download the cover](public/cover.webp) · [Curated by @Senpaisaysbye](https://x.com/Senpaisaysbye)
+[Download the cover](public/cover.webp) · [Curated by @Senpaisaysbye](https://x.com/Senpaisaysbye)
 
 ![AI Research From Zero, 12 papers, 12 projects and 12 months](public/social.jpg)
 
@@ -14,41 +14,44 @@ A free, self-paced introduction to AI research. Each month pairs an original pap
 - Copy or download nine Markdown templates and print the full guide with clickable citations.
 - Export a versioned JSON backup from the roadmap, import it on another device or reset progress.
 
-The app uses Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, Lucide and self-hosted fonts. It has no database, user accounts, paid APIs, social verification or analytics. The lab visualizes small models. Running the monthly training projects requires a separate Python environment.
+The app uses Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, Lucide and self-hosted fonts. It uses a read-only X lookup to check that visitors follow the creator. Progress and bookmarks stay in the browser. The lab visualizes small models. Running the monthly training projects requires a separate Python environment.
 
-## Local development
+## Set up X verification
 
-Use Node.js 24 and npm. From the repository root, run the following commands.
+Visitors first see **Follow on X** and **Check follow**. Existing followers can go straight to the check. Opening X alone grants no access. The server checks the signed-in visitor’s relationship to the creator and returns them to their original page on success. Direct chapter links, the printable guide and the PDF use the same check.
 
-```sh
-npm ci
-npm run dev
-```
-
-Open [localhost on port 3000](http://localhost:3000). For a production run use `npm run build` and `npm start`.
-
-## Configuration
-
-Copy `.env.example` to `.env.local` for overrides. Public environment variables are included in the client bundle. Keep credentials out of them.
+1. In the [X Developer Console](https://console.x.com/), set up a confidential OAuth 2.0 Web App with read permissions. Register the exact callback URL, such as `https://your-domain.example/auth/x/callback` or `http://127.0.0.1:3000/auth/x/callback` for local use.
+2. Configure the following variables on your host. For development, copy `.env.example` to `.env.local`. Never commit credentials or give them a `NEXT_PUBLIC_` prefix.
+3. Check your [X API credits and limits](https://docs.x.com/x-api/getting-started/pricing) and review the [X Developer Policy](https://docs.x.com/developer-terms/policy), including the rules on incentivized engagement, before launching.
 
 | Setting | Purpose |
 | --- | --- |
-| NEXT_PUBLIC_SITE_URL | Absolute production origin with https. Falls back to Vercel’s production host, then localhost for development. |
+| NEXT_PUBLIC_SITE_URL | The exact origin of the registered callback, without its path. Use HTTPS in production. |
 | NEXT_PUBLIC_CREATOR | X username without the @ sign. Defaults to Senpaisaysbye. |
-| NEXT_PUBLIC_ANNOUNCEMENT | Optional X or Twitter post URL. The announcement link stays hidden until a valid URL is supplied. |
-| NEXT_PUBLIC_EVENT_NAME and NEXT_PUBLIC_EVENT_DATE | Optional named event and future ISO 8601 timestamp with time zone. The countdown never locks the guide. |
-| PAPERLAB_STATIC | Set to 1 to generate a static site in `out/` for a host that serves directory index files. Omit for a standard Next.js deployment. |
+| X_CLIENT_ID | OAuth 2.0 client ID from the Web App. |
+| X_CLIENT_SECRET | Matching OAuth 2.0 client secret. |
+| AUTH_SECRET | Independent random signing key. Generate it privately with `openssl rand -hex 32`. Rotating it expires existing sessions. |
 
-The optional post input validates the URL structure only. Following the creator and providing a URL are both optional. The profile illustration is a local raven avatar. Replace `public/creator.svg` or change the avatar setting for a different image.
+The [OAuth flow](https://docs.x.com/fundamentals/authentication/oauth-2-0/user-access-token) uses PKCE and requests `tweet.read users.read follows.read`. It performs one [user lookup](https://docs.x.com/x-api/users/get-user-by-username) and requires `following` in the creator’s [connection_status](https://docs.x.com/x-api/fundamentals/data-dictionary). PaperLab discards the access token immediately after the lookup. It never posts or follows on the visitor’s behalf.
+
+A signed HttpOnly cookie holds the check for 12 hours. A change in follow status takes effect at the next check. Missing configuration, denied permissions or X errors leave the guide locked. The gate covers the hosted site. A public repository still exposes its source files and any PDF checked into Git.
+
+## Local development
+
+Use Node.js 24 and npm. Set the variables above, then run the following commands.
+
+```sh
+npm ci
+npm run dev -- -H 127.0.0.1
+```
+
+Open [127.0.0.1 on port 3000](http://127.0.0.1:3000). For a production run use `npm run build` and `npm start`.
 
 ## Deploy to Vercel
 
-1. Import this GitHub repository as a new project in the [Vercel dashboard](https://vercel.com/new). Use the repository root, the Next.js framework preset and Node.js 24.
-2. Keep the default output setting and use `npm run build`. Leave `PAPERLAB_STATIC` unset. Set the public origin if using a custom domain or if system environment variables are disabled.
-3. Deploy and open a deep link such as `/roadmap/may`. Check the PDF download, the canonical URL, `/sitemap.xml` and the image at `/social.jpg`.
-4. Set the announcement link when the launch post exists, then rebuild. A production deployment can be updated from the main branch.
-
-See [Next.js on Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs) and [Vercel system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables).
+1. Import this GitHub repository in the [Vercel dashboard](https://vercel.com/new). Use the repository root, the Next.js framework preset and Node.js 24.
+2. Keep the server deployment and default build command. Static hosting cannot enforce verification. Set the environment variables and deploy.
+3. Test a direct link such as `/roadmap/may` in a private window. Check with a non-follower and a follower using the registered domain, then verify the PDF download.
 
 ## Testing and guide generation
 
@@ -60,7 +63,7 @@ npm run check
 npm test
 ```
 
-Playwright starts the built app on a loopback port. Set `CHROMIUM_PATH` to an installed Chromium executable if needed. Set `SNAPSHOTS=1` to capture layouts at 320, 390, 768, 1024 and 1440 pixels. The tests cover touch navigation, search, the interactive lab, onboarding, storage, backups, chapter links and downloads. They do not train the models or check third-party site uptime.
+Playwright starts the built app on a loopback port. Set `CHROMIUM_PATH` to an installed Chromium executable if needed. Set `SNAPSHOTS=1` to capture layouts at 320, 390, 768, 1024 and 1440 pixels. Tests simulate the X API, exercise the follow screen and use a temporary local signing key for navigation, search, labs, backups and downloads. Live X verification requires a configured app and a separate account. They do not train the models or check third-party site uptime.
 
 After changing content, build in standard Next.js mode and run `npm run guide`. The script starts a temporary server on port 3214, prints `/guide` with Chromium, then stops the server. Commit the refreshed `public/paperlab-2027.pdf` alongside the content update. The browser print layout remains available independently of the bundled PDF.
 

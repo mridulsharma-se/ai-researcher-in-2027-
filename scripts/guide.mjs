@@ -1,12 +1,26 @@
 import { chromium } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { setTimeout as wait } from 'node:timers/promises'
+import { accessCookie, signCookie } from '../lib/session.mjs'
+import { randomBytes } from 'node:crypto'
+import { loadEnvFile } from 'node:process'
+import { existsSync } from 'node:fs'
+if (existsSync('.env.local')) loadEnvFile('.env.local')
+const secret = randomBytes(32).toString('hex')
 const host = '127.0.0.1',
   port = '3214'
 const server = spawn(
   process.execPath,
   ['node_modules/next/dist/bin/next', 'start', '-H', host, '-p', port],
-  { stdio: 'inherit' },
+  {
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      AUTH_SECRET: secret,
+      X_CLIENT_ID: 'local-print',
+      X_CLIENT_SECRET: 'local-print',
+    },
+  },
 )
 let browser
 try {
@@ -23,8 +37,16 @@ try {
   }
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined })
   const page = await browser.newPage()
+  const creator = (process.env.NEXT_PUBLIC_CREATOR || 'Senpaisaysbye').replace(/^@/, '')
+  await page.context().addCookies([
+    {
+      name: accessCookie,
+      value: await signCookie(secret, creator, accessCookie),
+      url: new URL(link).origin,
+    },
+  ])
   const res = await page.goto(link, { waitUntil: 'networkidle' })
-  if (!res.ok()) throw Error('Cannot load guide')
+  if (!res.ok() || page.url() !== link) throw Error('Cannot load guide')
   await page.emulateMedia({ media: 'print' })
   await page.evaluate(async () => {
     await document.fonts.ready
