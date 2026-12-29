@@ -65,9 +65,8 @@ export async function gate(request: Request, settings: Settings): Promise<Respon
     if (request.method !== 'POST' || request.headers.get('origin') !== origin)
       return locked('/')
     if (!secret || secret.length < 32) return locked('/')
-    let form: FormData
     try {
-      form = await request.formData()
+      await request.formData()
     } catch {
       return locked('/')
     }
