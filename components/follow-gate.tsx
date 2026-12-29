@@ -8,51 +8,28 @@ export function FollowGate() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('Follow on X to unlock the complete research guide.')
 
-  function startFollow() {
+  async function startFollow() {
     if (busy) return
-    const popup = window.open(
+    // Open X directly inside the click gesture so the browser does not block the popup.
+    window.open(
       'https://x.com/intent/follow?screen_name=' + encodeURIComponent(site.creator),
-      'paperlab-follow',
-      'popup=yes,width=560,height=720',
+      '_blank',
+      'noopener,noreferrer',
     )
-    if (!popup) {
-      setMessage('Allow pop-ups for this site, then click Follow again.')
-      return
-    }
     setBusy(true)
-    setMessage('Follow the account in the X window. Return here when you’re done.')
-    let left = false
-    let done = false
-    const finish = async () => {
-      if (done) return
-      done = true
-      window.clearInterval(timer)
-      window.removeEventListener('blur', onBlur)
-      window.removeEventListener('focus', onFocus)
-      document.removeEventListener('visibilitychange', onVisible)
-      setMessage('Unlocking PaperLab…')
-      const response = await fetch('/follow-complete', { method: 'POST', credentials: 'same-origin' })
-      if (response.ok) window.location.reload()
-      else {
-        setBusy(false)
-        setMessage('Could not unlock the guide. Please click Follow and try again.')
-      }
+    setMessage('Unlocking PaperLab…')
+    try {
+      const response = await fetch('/follow-complete', {
+        method: 'POST',
+        credentials: 'same-origin',
+      })
+      if (!response.ok) throw new Error('Unlock request failed')
+      // The endpoint sets the access cookie. Reload the current page to remove the gate.
+      window.location.reload()
+    } catch {
+      setBusy(false)
+      setMessage('Could not unlock PaperLab. Please try clicking Follow again.')
     }
-    const onBlur = () => { left = true }
-    const onFocus = () => {
-      if (left && document.hasFocus()) window.setTimeout(() => {
-        if (document.hasFocus() && document.visibilityState === 'visible') void finish()
-      }, 450)
-    }
-    const onVisible = () => {
-      if (left && document.visibilityState === 'visible') void finish()
-    }
-    window.addEventListener('blur', onBlur)
-    window.addEventListener('focus', onFocus)
-    document.addEventListener('visibilitychange', onVisible)
-    const timer = window.setInterval(() => {
-      if (popup.closed) void finish()
-    }, 350)
   }
 
   return (
@@ -65,9 +42,9 @@ export function FollowGate() {
         <h2 id="follow-title" className="font-serif text-3xl font-semibold tracking-tight sm:text-[38px]">One quick follow.</h2>
         <p className="mx-auto mt-4 max-w-[31ch] text-sm leading-6 text-[#625f56]">{message}</p>
         <button type="button" onClick={startFollow} disabled={busy} className="mt-7 flex min-h-12 w-full items-center justify-center rounded-md border border-[#211f1a] bg-[#211f1a] px-5 py-3 text-sm font-semibold text-[#fffdf6] shadow-[2px_3px_0_#211f1a] transition hover:-translate-y-0.5 hover:shadow-[3px_4px_0_#211f1a] disabled:cursor-wait disabled:opacity-70">
-          {busy ? 'Waiting for X…' : 'Follow @' + site.creator + ' on X ↗'}
+          {busy ? 'Unlocking…' : 'Follow @' + site.creator + ' on X ↗'}
         </button>
-        <p className="mt-5 text-[11px] text-[#827e73]">The full website unlocks after you return from X.</p>
+        <p className="mt-5 text-[11px] text-[#827e73]">Click Follow to open X and unlock the full website.</p>
       </div>
     </div>
   )
