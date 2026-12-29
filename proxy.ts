@@ -9,8 +9,6 @@ export async function proxy(request: NextRequest) {
   const response = await gate(request, {
     creator: site.creator,
     origin,
-    X_CLIENT_ID: process.env.X_CLIENT_ID,
-    X_CLIENT_SECRET: process.env.X_CLIENT_SECRET,
     AUTH_SECRET: process.env.AUTH_SECRET,
   })
   if (response) {

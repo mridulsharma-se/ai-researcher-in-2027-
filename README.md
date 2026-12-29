@@ -14,27 +14,15 @@ A free, self-paced introduction to AI research. Each month pairs an original pap
 - Copy or download nine Markdown templates and print the full guide with clickable citations.
 - Export a versioned JSON backup from the roadmap, import it on another device or reset progress.
 
-The app uses Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, Lucide and self-hosted fonts. It uses a read-only X lookup to check that visitors follow the creator. Progress and bookmarks stay in the browser. The lab visualizes small models. Running the monthly training projects requires a separate Python environment.
+The app uses Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, Lucide and self-hosted fonts. Progress and bookmarks stay in the browser. The lab visualizes small models. Running the monthly training projects requires a separate Python environment.
 
-## Set up X verification
+## Follow and unlock
 
-Visitors first see **Follow on X** and **Check follow**. Existing followers can go straight to the check. Opening X alone grants no access. The server checks the signed-in visitor’s relationship to the creator and returns them to their original page on success. Direct chapter links, the printable guide and the PDF use the same check.
+Visitors follow @Senpaisaysbye, paste an X post link and unlock the guide. PaperLab validates that the pasted URL points to an X post, then stores a signed 12-hour access cookie. It does not verify the follow or the post author. This is an honor-system gate and does not need an X API app or OAuth credentials.
 
-1. In the [X Developer Console](https://console.x.com/), set up a confidential OAuth 2.0 Web App with read permissions. Register the exact callback URL, such as `https://your-domain.example/auth/x/callback` or `http://127.0.0.1:3000/auth/x/callback` for local use.
-2. Configure the following variables on your host. For development, copy `.env.example` to `.env.local`. Never commit credentials or give them a `NEXT_PUBLIC_` prefix.
-3. Check your [X API credits and limits](https://docs.x.com/x-api/getting-started/pricing) and review the [X Developer Policy](https://docs.x.com/developer-terms/policy), including the rules on incentivized engagement, before launching.
+Set `AUTH_SECRET` on the server to a private random value with at least 32 characters. Generate one with `openssl rand -hex 32`. For local development, copy `.env.example` to `.env.local`. Do not commit the secret. `NEXT_PUBLIC_SITE_URL` is only needed if you use a custom production domain.
 
-| Setting | Purpose |
-| --- | --- |
-| NEXT_PUBLIC_SITE_URL | The exact origin of the registered callback, without its path. Use HTTPS in production. |
-| NEXT_PUBLIC_CREATOR | X username without the @ sign. Defaults to Senpaisaysbye. |
-| X_CLIENT_ID | OAuth 2.0 client ID from the Web App. |
-| X_CLIENT_SECRET | Matching OAuth 2.0 client secret. |
-| AUTH_SECRET | Independent random signing key. Generate it privately with `openssl rand -hex 32`. Rotating it expires existing sessions. |
-
-The [OAuth flow](https://docs.x.com/fundamentals/authentication/oauth-2-0/user-access-token) uses PKCE and requests `tweet.read users.read follows.read`. It performs one [user lookup](https://docs.x.com/x-api/users/get-user-by-username) and requires `following` in the creator’s [connection_status](https://docs.x.com/x-api/fundamentals/data-dictionary). PaperLab discards the access token immediately after the lookup. It never posts or follows on the visitor’s behalf.
-
-A signed HttpOnly cookie holds the check for 12 hours. A change in follow status takes effect at the next check. Missing configuration, denied permissions or X errors leave the guide locked. The gate covers the hosted site. A public repository still exposes its source files and any PDF checked into Git.
+The website protects direct chapter and PDF links too. The GitHub repository is public, so source files and the PDF committed to Git remain accessible there.
 
 ## Local development
 
@@ -63,7 +51,7 @@ npm run check
 npm test
 ```
 
-Playwright starts the built app on a loopback port. Set `CHROMIUM_PATH` to an installed Chromium executable if needed. Set `SNAPSHOTS=1` to capture layouts at 320, 390, 768, 1024 and 1440 pixels. Tests simulate the X API, exercise the follow screen and use a temporary local signing key for navigation, search, labs, backups and downloads. Live X verification requires a configured app and a separate account. They do not train the models or check third-party site uptime.
+Playwright starts the built app on a loopback port. Set `CHROMIUM_PATH` to an installed Chromium executable if needed. Set `SNAPSHOTS=1` to capture layouts at 320, 390, 768, 1024 and 1440 pixels. Tests check the honor-system unlock form, URL validation, signed access cookie, follow screen, protected links and responsive layouts. They do not train the models or check third-party site uptime.
 
 After changing content, build in standard Next.js mode and run `npm run guide`. The script starts a temporary server on port 3214, prints `/guide` with Chromium, then stops the server. Commit the refreshed `public/paperlab-2027.pdf` alongside the content update. The browser print layout remains available independently of the bundled PDF.
 
