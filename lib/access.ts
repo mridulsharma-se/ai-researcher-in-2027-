@@ -3,7 +3,7 @@ import { accessCookie, accessSeconds } from './session.mjs'
 
 type Settings = { creator: string; origin: string }
 const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'same-origin', 'X-Content-Type-Options': 'nosniff' }
-const publicFiles = new Set(['/icon.svg', '/creator.svg', '/avatar.jpg', '/social.jpg', '/robots.txt'])
+const publicFiles = new Set(['/icon.svg', '/creator.svg', '/avatar.jpg', '/avatar.png', '/social.jpg', '/robots.txt'])
 
 function redirect(location: string) {
   return new Response(null, { status: 303, headers: { ...headers, Location: location } })
@@ -24,7 +24,7 @@ export async function gate(request: Request, settings: Settings): Promise<Respon
     const response = redirect('/')
     response.headers.append('Set-Cookie', stringifySetCookie({
       name: accessCookie, value: '1', path: '/', maxAge: accessSeconds,
-      secure: origin.startsWith('https://'), httpOnly: true, sameSite: 'lax',
+      secure: origin.startsWith('https://'), httpOnly: false, sameSite: 'lax',
     }))
     return response
   }
