@@ -33,11 +33,10 @@ button:hover,a:hover{transform:translate(-1px,-1px);box-shadow:3px 4px 0 var(--i
 <header><img src="/icon.svg" width="27" height="27" alt="">PaperLab</header>
 <div class="portrait"><img src="/creator.svg" width="84" height="84" alt=""></div>
 <h1>Almost <em>there.</em></h1>
-<p>Paste the link to the <strong>@${creator}</strong> post you came from.</p>
 <a href="https://x.com/intent/follow?screen_name=${creator}" target="_blank" rel="noopener noreferrer">Follow @${creator} on X ↗</a>
 <form action="/unlock" method="post">
 <input type="hidden" name="next" value="${next}">
-<label for="post-url">Paste your X post link</label>
+<label for="post-url">Paste the link to the @${creator} post you came from.</label>
 <input id="post-url" name="post_url" type="url" inputmode="url" autocomplete="url" placeholder="https://x.com/${creator}/status/..." required maxlength="500">
 <button type="submit">Unlock PaperLab →</button>
 </form>

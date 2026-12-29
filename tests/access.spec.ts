@@ -20,7 +20,7 @@ test('follow screen asks for an X post link and explains the honor system', asyn
     'href',
     'https://x.com/intent/follow?screen_name=' + site.creator,
   )
-  await expect(page.getByLabel('Paste your X post link')).toBeVisible()
+  await expect(page.getByLabel('Paste the link to the @Senpaisaysbye post you came from.')).toBeVisible()
   await expect(page.getByText(/honor system/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Unlock PaperLab' })).toBeVisible()
   for (const width of [1440, 390, 320]) {
