@@ -12,26 +12,21 @@ const settings = {
   AUTH_SECRET: randomBytes(32).toString('hex'),
 }
 
-test('follow screen comes first, then the post-link page has no follow button', async ({
-  page,
-}, info) => {
+test('follow button opens X and automatically unlocks the site', async ({ page }, info) => {
   await page.goto('/')
   await expect(page).toHaveURL(/\/follow$/)
   await expect(page.getByRole('heading')).toHaveText('Follow @Senpaisaysbye')
-  await expect(page.getByRole('link', { name: /Follow @Senpaisaysbye on X/ })).toHaveAttribute(
+  const follow = page.getByRole('link', { name: /Follow @Senpaisaysbye on X/ })
+  await expect(follow).toHaveAttribute(
     'href',
     'https://x.com/intent/follow?screen_name=' + site.creator,
   )
-  await expect(page.getByLabel('Paste the link to the @Senpaisaysbye post you came from.')).toHaveCount(
-    0,
-  )
-  await page.getByRole('link', { name: 'Continue' }).click()
-  await expect(page).toHaveURL(/\/post-link$/)
-  await expect(page.getByRole('heading')).toHaveText('Almost there.')
-  await expect(page.getByLabel('Paste the link to the @Senpaisaysbye post you came from.')).toBeVisible()
-  await expect(page.getByRole('link', { name: /Follow @Senpaisaysbye on X/ })).toHaveCount(0)
-  await expect(page.getByText(/honor system/)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Unlock PaperLab' })).toBeVisible()
+  await expect(page.getByText(/continue automatically/)).toBeVisible()
+  await expect(page.getByRole('textbox')).toHaveCount(0)
+  const [popup] = await Promise.all([page.waitForEvent('popup'), follow.click()])
+  await expect(popup).toHaveURL(/x\.com\/intent\/follow/)
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('heading', { name: /Learn AI Research From Zero/ })).toBeVisible()
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: width === 1440 ? 880 : 700 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
@@ -40,12 +35,11 @@ test('follow screen comes first, then the post-link page has no follow button', 
   }
 })
 
-test('unlocked visitor reaches the original page and keeps a signed session', async () => {
+test('follow click unlocks the requested page and keeps a signed session', async () => {
   const form = new FormData()
   form.set('next', '/roadmap/may')
-  form.set('post_url', 'https://x.com/Senpaisaysbye/status/123456789')
   const response = await gate(
-    new Request(origin + '/unlock', {
+    new Request(origin + '/follow-complete', {
       method: 'POST',
       headers: { origin },
       body: form,
@@ -64,37 +58,23 @@ test('unlocked visitor reaches the original page and keeps a signed session', as
   expect(await gate(request, { ...settings, AUTH_SECRET: undefined })).not.toBeNull()
 })
 
-test('rejects invalid post URLs and cross-site form submissions', async () => {
-  for (const post of [
-    'https://x.com.example.org/Senpaisaysbye/status/123',
-    'https://x.com/Senpaisaysbye',
-    'javascript:alert(1)',
-  ]) {
-    const form = new FormData()
-    form.set('next', '/roadmap/may')
-    form.set('post_url', post)
-    const response = await gate(
-      new Request(origin + '/unlock', {
-        method: 'POST',
-        headers: { origin },
-        body: form,
-      }),
-      settings,
-    )
-    expect(response?.headers.get('location')).toContain('/post-link?next=%2Froadmap%2Fmay&error=invalid')
-    expect(response?.headers.get('set-cookie')).toBeNull()
-  }
+test('rejects cross-site and non-POST unlock attempts', async () => {
   const form = new FormData()
-  form.set('post_url', 'https://x.com/name/status/123')
+  form.set('next', '/roadmap/may')
   const crossSite = await gate(
-    new Request(origin + '/unlock', {
+    new Request(origin + '/follow-complete', {
       method: 'POST',
       headers: { origin: 'https://other.example' },
       body: form,
     }),
     settings,
   )
-  expect(crossSite?.headers.get('location')).toContain('error=expired')
+  expect(crossSite?.headers.get('location')).toContain('/follow?next=%2Froadmap%2Fmay')
+  const getAttempt = await gate(
+    new Request(origin + '/follow-complete?next=%2Froadmap%2Fmay'),
+    settings,
+  )
+  expect(getAttempt?.headers.get('location')).toContain('/follow?next=%2Froadmap%2Fmay')
 })
 
 test('keeps direct pages, chapters and PDF behind the follow gate', async ({ request }) => {
