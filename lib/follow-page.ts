@@ -4,7 +4,7 @@ main{position:relative;width:min(100%,460px);padding:40px clamp(18px,6vw,48px) 4
 header{display:flex;align-items:center;justify-content:center;gap:8px;font:bold 24px Georgia,serif;letter-spacing:-1.2px}.portrait{width:84px;margin:29px auto 20px}.portrait img{display:block;border-radius:50%;border:2px solid;box-shadow:2px 2px var(--ink)}
 h1{font:bold clamp(28px,7.7vw,41px)/1.15 Georgia,serif;letter-spacing:-.05em;margin:0}em{color:#b46b17;font-style:normal}p{color:#5f5d55;font-size:15px;margin:18px auto 22px;max-width:34ch}
 a{font:650 15px/1.3 system-ui,sans-serif;color:#fffdf6;min-height:50px;width:100%;padding:12px 8px;border:1.6px solid var(--ink);background:var(--ink);display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:2px 3px 0 var(--ink);border-radius:6px;text-decoration:none;cursor:pointer}
-a:hover{transform:translate(-1px,-1px);box-shadow:3px 4px 0 var(--ink)}:focus-visible{outline:3px solid #3859d4;outline-offset:4px}.note{font-size:12px;line-height:1.45;margin:16px auto 0;color:#777267}
+a:hover{transform:translate(-1px,-1px);box-shadow:3px 4px 0 var(--ink)}a[aria-disabled="true"]{opacity:.7;pointer-events:none}:focus-visible{outline:3px solid #3859d4;outline-offset:4px}.note{font-size:12px;line-height:1.45;margin:16px auto 0;color:#777267}
 @media(max-width:420px){main{padding-block:33px}}
 </style>`
 
@@ -14,6 +14,26 @@ function documentPage(body: string) {
 
 export function followPage(creator: string, next: string) {
   return documentPage(
-    `<h1>Follow <em>@${creator}</em></h1><p>Follow my X account to unlock PaperLab and continue straight to the guide.</p><a class="follow" href="https://x.com/intent/follow?screen_name=${creator}" target="_blank" rel="noopener noreferrer" onclick="document.getElementById('follow-form').requestSubmit()">Follow @${creator} on X ↗</a><form id="follow-form" action="/follow-complete" method="post"><input type="hidden" name="next" value="${next}"></form><p class="note">After opening X, this page will continue automatically.</p>`,
+    `<h1>Follow <em>@${creator}</em></h1><p>Follow my X account to unlock PaperLab and continue straight to the guide.</p><a class="follow" href="https://x.com/intent/follow?screen_name=${creator}" onclick="return startFollow(event,this)">Follow @${creator} on X ↗</a><form id="follow-form" action="/follow-complete" method="post"><input type="hidden" name="next" value="${next}"></form><p class="note" id="follow-note" aria-live="polite">A follow window will open. Once you’re done, close it and you’ll be redirected automatically.</p><script>
+function startFollow(event, link) {
+  event.preventDefault();
+  const popup = window.open(link.href, 'paperlab-x-follow', 'popup=yes,width=560,height=700');
+  if (!popup) {
+    document.getElementById('follow-note').textContent = 'Please allow pop-ups for this site, then click Follow again.';
+    return false;
+  }
+  link.setAttribute('aria-disabled', 'true');
+  const note = document.getElementById('follow-note');
+  note.textContent = 'Complete the follow in the X window. This page will redirect when you close it.';
+  const timer = window.setInterval(function () {
+    if (popup.closed) {
+      window.clearInterval(timer);
+      note.textContent = 'Taking you to PaperLab…';
+      document.getElementById('follow-form').requestSubmit();
+    }
+  }, 400);
+  return false;
+}
+</script>`,
   )
 }
