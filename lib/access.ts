@@ -3,7 +3,7 @@ import { accessCookie, accessSeconds, signCookie, verifyCookie } from './session
 
 type Settings = { creator: string; origin: string; AUTH_SECRET?: string }
 const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'same-origin', 'X-Content-Type-Options': 'nosniff' }
-const publicFiles = new Set(['/icon.svg', '/creator.svg', '/avatar.png', '/social.jpg', '/robots.txt'])
+const publicFiles = new Set(['/icon.svg', '/creator.svg', '/avatar.jpg', '/social.jpg', '/robots.txt'])
 
 function redirect(location: string) {
   return new Response(null, { status: 303, headers: { ...headers, Location: location } })

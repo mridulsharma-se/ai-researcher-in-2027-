@@ -59,7 +59,7 @@ export function FollowGate() {
     <div className="fixed inset-0 z-[99999] grid place-items-center overflow-y-auto bg-[#171713]/65 px-4 py-8 backdrop-blur-[7px]" role="dialog" aria-modal="true" aria-labelledby="follow-title">
       <div className="relative w-full max-w-[430px] rounded-xl border border-[#29271f] bg-[#fffdf6] px-7 py-9 text-center text-[#211f1a] shadow-[0_24px_90px_rgba(0,0,0,.3)] sm:px-10">
         <div className="mx-auto mb-5 h-[86px] w-[86px] overflow-hidden rounded-full border-2 border-[#211f1a] shadow-[3px_3px_0_#211f1a]">
-          <Image src="/avatar.png" alt="Your profile picture" width={86} height={86} className="h-full w-full object-cover" priority />
+          <Image src="/avatar.jpg" alt="Your profile picture" width={86} height={86} className="h-full w-full object-cover" priority />
         </div>
         <p className="mb-2 font-mono text-[11px] uppercase tracking-[.18em] text-[#82765f]">PaperLab · 2027 Research Guide</p>
         <h2 id="follow-title" className="font-serif text-3xl font-semibold tracking-tight sm:text-[38px]">One quick follow.</h2>
