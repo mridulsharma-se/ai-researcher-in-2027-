@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { Header, Footer } from '@/components/shell'
 import { FollowGate } from '@/components/follow-gate'
 import { site } from '@/data/site'
-import { accessCookie, verifyCookie } from '@/lib/session.mjs'
+import { accessCookie } from '@/lib/session.mjs'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/newsreader'
 import '@fontsource-variable/newsreader/wght-italic.css'
@@ -17,9 +17,7 @@ export const metadata: Metadata = {
 }
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const jar = await cookies()
-  const secret = process.env.AUTH_SECRET
-  const authorized = !!(secret && secret.length >= 32 &&
-    await verifyCookie(jar.get(accessCookie)?.value, secret, site.creator, accessCookie))
+  const authorized = jar.get(accessCookie)?.value === '1'
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
