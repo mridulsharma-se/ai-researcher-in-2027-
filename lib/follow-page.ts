@@ -14,6 +14,6 @@ function documentPage(body: string) {
 
 export function followPage(creator: string, next: string) {
   return documentPage(
-    `<h1>Follow <em>@${creator}</em></h1><p>Follow my X account to unlock PaperLab and continue straight to the guide.</p><a class="follow" href="https://x.com/intent/follow?screen_name=${creator}" target="_blank" rel="noopener noreferrer" onclick="document.getElementById('follow-form').requestSubmit()">Follow @${creator} on X ↗</a><form id="follow-form" action="/follow-complete" method="post"><input type="hidden" name="next" value="${next}"></form><p class="note">After opening X, this page will continue automatically. Follows can’t be verified automatically.</p>`,
+    `<h1>Follow <em>@${creator}</em></h1><p>Follow my X account to unlock PaperLab and continue straight to the guide.</p><a class="follow" href="https://x.com/intent/follow?screen_name=${creator}" target="_blank" rel="noopener noreferrer" onclick="document.getElementById('follow-form').requestSubmit()">Follow @${creator} on X ↗</a><form id="follow-form" action="/follow-complete" method="post"><input type="hidden" name="next" value="${next}"></form><p class="note">After opening X, this page will continue automatically.</p>`,
   )
 }
