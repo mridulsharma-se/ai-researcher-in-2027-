@@ -16,7 +16,7 @@ export const site = {
   origin: new URL(deployment).origin,
   creator,
   profile: 'https://x.com/' + creator,
-  avatar: '/creator.svg',
+  avatar: '/avatar.png',
   cover: '/cover.webp',
   preview: '/social.jpg',
   thumb: '/thumbnail.webp',

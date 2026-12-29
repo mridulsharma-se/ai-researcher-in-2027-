@@ -13,7 +13,7 @@ const headers = {
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
 }
-const publicFiles = new Set(['/icon.svg', '/creator.svg', '/social.jpg', '/robots.txt'])
+const publicFiles = new Set(['/icon.svg', '/creator.svg', '/avatar.png', '/social.jpg', '/robots.txt'])
 
 function destination(path: unknown) {
   return typeof path === 'string' &&
@@ -45,13 +45,12 @@ export async function gate(request: Request, settings: Settings): Promise<Respon
     (await verifyCookie(cookies[accessCookie], secret, creator, accessCookie))
   if (authorized) {
     if (path === '/follow' || path === '/follow-complete')
-      return redirect(destination(url.searchParams.get('next')))
+      return redirect('/')
     return null
   }
 
   if (path === '/follow') {
-    const next = destination(url.searchParams.get('next'))
-    return new Response(followPage(creator, next), {
+    return new Response(followPage(creator, '/'), {
       headers: {
         ...headers,
         'Content-Type': 'text/html; charset=utf-8',
@@ -64,7 +63,7 @@ export async function gate(request: Request, settings: Settings): Promise<Respon
 
   if (path === '/follow-complete') {
     if (request.method !== 'POST' || request.headers.get('origin') !== origin)
-      return locked(destination(url.searchParams.get('next')))
+      return locked('/')
     if (!secret || secret.length < 32) return locked('/')
     let form: FormData
     try {
@@ -72,9 +71,8 @@ export async function gate(request: Request, settings: Settings): Promise<Respon
     } catch {
       return locked('/')
     }
-    const next = destination(form.get('next'))
     const session = await signCookie(secret, creator, accessCookie, { followClicked: true })
-    const response = redirect(next)
+    const response = redirect('/')
     response.headers.append(
       'Set-Cookie',
       stringifySetCookie({
