@@ -12,15 +12,24 @@ const settings = {
   AUTH_SECRET: randomBytes(32).toString('hex'),
 }
 
-test('follow screen asks for an X post link and explains the honor system', async ({ page }, info) => {
+test('follow screen comes first, then the post-link page has no follow button', async ({
+  page,
+}, info) => {
   await page.goto('/')
   await expect(page).toHaveURL(/\/follow$/)
-  await expect(page.getByRole('heading')).toHaveText('Almost there.')
+  await expect(page.getByRole('heading')).toHaveText('Follow @Senpaisaysbye')
   await expect(page.getByRole('link', { name: /Follow @Senpaisaysbye on X/ })).toHaveAttribute(
     'href',
     'https://x.com/intent/follow?screen_name=' + site.creator,
   )
+  await expect(page.getByLabel('Paste the link to the @Senpaisaysbye post you came from.')).toHaveCount(
+    0,
+  )
+  await page.getByRole('link', { name: 'Continue' }).click()
+  await expect(page).toHaveURL(/\/post-link$/)
+  await expect(page.getByRole('heading')).toHaveText('Almost there.')
   await expect(page.getByLabel('Paste the link to the @Senpaisaysbye post you came from.')).toBeVisible()
+  await expect(page.getByRole('link', { name: /Follow @Senpaisaysbye on X/ })).toHaveCount(0)
   await expect(page.getByText(/honor system/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Unlock PaperLab' })).toBeVisible()
   for (const width of [1440, 390, 320]) {
@@ -72,7 +81,7 @@ test('rejects invalid post URLs and cross-site form submissions', async () => {
       }),
       settings,
     )
-    expect(response?.headers.get('location')).toContain('error=invalid')
+    expect(response?.headers.get('location')).toContain('/post-link?next=%2Froadmap%2Fmay&error=invalid')
     expect(response?.headers.get('set-cookie')).toBeNull()
   }
   const form = new FormData()
