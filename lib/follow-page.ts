@@ -14,7 +14,7 @@ function documentPage(body: string) {
 
 export function followPage(creator: string, next: string) {
   return documentPage(
-    `<h1>Follow <em>@${creator}</em></h1><p>Follow my X account to unlock PaperLab and continue straight to the guide.</p><a class="follow" href="https://x.com/intent/follow?screen_name=${creator}" onclick="return startFollow(event,this)">Follow @${creator} on X ↗</a><form id="follow-form" action="/follow-complete" method="post"><input type="hidden" name="next" value="${next}"></form><p class="note" id="follow-note" aria-live="polite">A follow window will open. Once you’re done, close it and you’ll be redirected automatically.</p><script>
+    `<h1>Follow <em>@${creator}</em></h1><p>Follow my X account to unlock PaperLab and continue straight to the guide.</p><a class="follow" href="https://x.com/intent/follow?screen_name=${creator}" onclick="return startFollow(event,this)">Follow @${creator} on X ↗</a><form id="follow-form" action="/follow-complete" method="post"><input type="hidden" name="next" value="${next}"></form><p class="note" id="follow-note" aria-live="polite">A follow confirmation will open. Return here after following to continue.</p><script>
 function startFollow(event, link) {
   event.preventDefault();
   const popup = window.open(link.href, 'paperlab-x-follow', 'popup=yes,width=560,height=700');
@@ -24,13 +24,28 @@ function startFollow(event, link) {
   }
   link.setAttribute('aria-disabled', 'true');
   const note = document.getElementById('follow-note');
-  note.textContent = 'Complete the follow in the X window. This page will redirect when you close it.';
-  const timer = window.setInterval(function () {
-    if (popup.closed) {
-      window.clearInterval(timer);
-      note.textContent = 'Taking you to PaperLab…';
-      document.getElementById('follow-form').requestSubmit();
+  note.textContent = 'Confirm the follow in the X window. You’ll be redirected when you return to this page.';
+  let leftPage = false;
+  let finished = false;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    window.clearInterval(timer);
+    note.textContent = 'Taking you to PaperLab…';
+    document.getElementById('follow-form').requestSubmit();
+  }
+  function onBlur() { leftPage = true; }
+  function onFocus() {
+    if (leftPage && document.hasFocus()) {
+      window.setTimeout(function () {
+        if (document.hasFocus()) finish();
+      }, 500);
     }
+  }
+  window.addEventListener('blur', onBlur);
+  window.addEventListener('focus', onFocus);
+  const timer = window.setInterval(function () {
+    if (popup.closed) finish();
   }, 400);
   return false;
 }
